@@ -4,9 +4,13 @@ import java.awt.*;
 import java.awt.event.*;
 import java.sql.*;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 
 import java.awt.image.*;
+import java.io.File;
+import java.io.IOException;
+import java.io.PrintWriter;
 
 public class bookstore_frame extends JFrame {
 	private bookstore_frame mainframe;
@@ -145,12 +149,12 @@ public class bookstore_frame extends JFrame {
 		
 		search_initForm();
 		
-		if(result_cnt > 0) {
-			list_result_Form();
-		}
-		else {
-			
-		}
+//		if(result_cnt > 0) {
+//			list_result_Form();
+//		}
+//		else {
+//			
+//		}
 		list_result_Form();
 		
 
@@ -306,17 +310,17 @@ public class bookstore_frame extends JFrame {
 		left_bt = new JButton("<");
 		listPanel.add(left_bt);
 		
-		book1_panel = new JPanel();
+		book1_panel = new bookInfo_panel(15);
 		book1_panel.setBorder(BorderFactory.createLineBorder(Color.black));
 //		book1_panel.setBackground(Color.yellow);
 		listPanel.add(book1_panel);
 		
-		book2_panel = new JPanel();
+		book2_panel = new bookInfo_panel(16);
 //		book2_panel.setBackground(Color.blue);
 		book2_panel.setBorder(BorderFactory.createLineBorder(Color.black));
 		listPanel.add(book2_panel);
 		
-		book3_panel = new JPanel();
+		book3_panel = new bookInfo_panel(17);
 //		book3_panel.setBackground(Color.red);
 		book3_panel.setBorder(BorderFactory.createLineBorder(Color.black));
 		listPanel.add(book3_panel);
@@ -475,19 +479,37 @@ public class bookstore_frame extends JFrame {
 	}
 	
 	class bookInfo_panel extends JPanel { // book info panel
-		BufferedImage off;
-		Graphics offG;
+		private BufferedImage img;
+		private int width;
+		private int height;
 		
-		public bookInfo_panel() {
-			initForm();
+		public bookInfo_panel(int num) {
+			ResultSet rs = monDB.getResultSet("SELECT book_cover FROM book_info WHERE id = " + num);
+			try {
+				rs.next();
+				//off = ImageIO.read((File) rs.getBlob(1));
+				int width = getWidth();
+				int height = getHeight();
+				System.out.println("width = " + width + ", height = " + height);
+				
+				Blob
+				
+				img = ImageIO.read(new File("the-file-name" + num));
+				//img = ImageIO.read(new File(rs.getByte(1)));
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		}
 		
-		public void initForm() {
-			offG = off.getGraphics();
-		}
-		public void paint(Graphics g) {
-			super.paint(g);
-			g.drawImage(off, 0, 0, this);
+		@Override
+		protected void paintComponent(Graphics g) {
+			super.paintComponent(g);
+//			g.drawImage(img, 0, 0, this);
+			g.drawImage(img, 0, 0, 300, 210, this);
 		}
 	}
 	
