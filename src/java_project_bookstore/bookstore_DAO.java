@@ -27,4 +27,21 @@ public class bookstore_DAO {
 			e.printStackTrace();
 		}
 	}
+	
+	public ResultSet getResultSet(String sql) {
+		try {
+			return smt.executeQuery(sql);
+		} catch(SQLException e) {
+			e.printStackTrace();
+		}
+		return null;
+	}
+	
+	public void Execute(String sql) {
+		try {
+			smt.executeUpdate(sql);
+		} catch(SQLException e) {
+			e.printStackTrace();
+		}
+	}
 }
