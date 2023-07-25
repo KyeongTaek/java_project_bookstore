@@ -6,10 +6,14 @@ import java.sql.*;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import java.awt.image.*;
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintWriter;
 
 public class bookstore_frame extends JFrame {
@@ -310,17 +314,17 @@ public class bookstore_frame extends JFrame {
 		left_bt = new JButton("<");
 		listPanel.add(left_bt);
 		
-		book1_panel = new bookInfo_panel(15);
+		book1_panel = new bookInfo_panel(18);
 		book1_panel.setBorder(BorderFactory.createLineBorder(Color.black));
 //		book1_panel.setBackground(Color.yellow);
 		listPanel.add(book1_panel);
 		
-		book2_panel = new bookInfo_panel(16);
+		book2_panel = new bookInfo_panel(20);
 //		book2_panel.setBackground(Color.blue);
 		book2_panel.setBorder(BorderFactory.createLineBorder(Color.black));
 		listPanel.add(book2_panel);
 		
-		book3_panel = new bookInfo_panel(17);
+		book3_panel = new bookInfo_panel(15);
 //		book3_panel.setBackground(Color.red);
 		book3_panel.setBorder(BorderFactory.createLineBorder(Color.black));
 		listPanel.add(book3_panel);
@@ -349,6 +353,7 @@ public class bookstore_frame extends JFrame {
 		listPanel.add(search_result_panel);
 	}
 	
+
 
 	class loginListener implements ActionListener { // show login frame
 		public void actionPerformed(ActionEvent e) {
@@ -492,9 +497,19 @@ public class bookstore_frame extends JFrame {
 				int height = getHeight();
 				System.out.println("width = " + width + ", height = " + height);
 				
-				Blob
 				
-				img = ImageIO.read(new File("the-file-name" + num));
+				byte [] data = rs.getBytes(1);
+				ByteArrayInputStream bis = new ByteArrayInputStream(data);
+				img = ImageIO.read(bis);
+				
+			//	img = ImageIO.read(new File("C:/Users/sjedu/Desktop/cosmos.jpg"));
+				
+				
+				
+				
+				
+				
+				//img = ImageIO.read(new File("the-file-name" + num));
 				//img = ImageIO.read(new File(rs.getByte(1)));
 			} catch (IOException e) {
 				// TODO Auto-generated catch block
@@ -533,9 +548,50 @@ public class bookstore_frame extends JFrame {
 	public void paint(Graphics g) {
 		super.paint(g);
 	}
+	
+	
+	class chooseFile_frame extends bookstore_frame { // filechooser
+		JFileChooser fileChooser;
+		File selectedFile;
+		
+		public chooseFile_frame() { 
+			fileChooser = new JFileChooser();
+			
+			fileChooser.setCurrentDirectory(new File(System.getProperty("user.home") + "//" + "Desktop"));
+			FileNameExtensionFilter filter = new FileNameExtensionFilter("jpg file", "jpg");
+			fileChooser.addChoosableFileFilter(filter);
+			int result = fileChooser.showOpenDialog(this);
+			if(result == JFileChooser.APPROVE_OPTION) {
+				selectedFile = fileChooser.getSelectedFile();
+			}
+			
+			
+		}
+		public File returnFile() {
+			return selectedFile;
+		}
+	}
 
-
-
+	
+	//at upload part
+	public void resizeImage() throws IOException {
+		chooseFile_frame frm = new chooseFile_frame();
+		File file = frm.returnFile();
+		InputStream is = new FileInputStream(file);
+		
+		BufferedImage resizedImage = resize(is, 1280, 720);
+		ImageIO.write(resizedImage, "jpg", file);
+	}
+	public BufferedImage resize(InputStream is, int width, int height) throws IOException {
+		BufferedImage inputImage = ImageIO.read(is);
+		BufferedImage outputImage = new BufferedImage(width, height, inputImage.getType());
+		
+		Graphics2D graphics2D = outputImage.createGraphics();
+		graphics2D.drawImage(inputImage, 0, 0, width, height, null);
+		graphics2D.dispose();
+		
+		return outputImage;
+	}
 
 
 
